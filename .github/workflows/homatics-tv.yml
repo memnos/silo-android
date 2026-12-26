@@ -1,0 +1,74 @@
+name: Homatics TV build
+
+# Personal Android TV build for ARM boxes: minified release APKs, one per ABI.
+# The APKs are unsigned; sign them locally before installing.
+on:
+  push:
+    branches:
+      - build/homatics-tv
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homatics-tv
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Build
+        run: |
+          ./gradlew :androidTvApp:assembleRelease \
+            -PsiloVersionName=1.2.0 \
+            -PsiloBuildNumber=34 \
+            -PsiloVersionCode=110200034 \
+            -PsiloReleaseChannel=sideload \
+            --max-workers=2
+      - name: Collect ARM APKs
+        run: |
+          mkdir out
+          cp androidTvApp/build/outputs/apk/release/*arm*.apk out/
+          (cd out && sha256sum *.apk | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: silo-tv-homatics-unsigned
+          path: out/
+          if-no-files-found: error
+
+  tests:
+    name: Tests (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [shared, android-shared, androidTvApp]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Unit tests
+        run: ./gradlew ":${{ matrix.module }}:testDebugUnitTest" --max-workers=2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-report-${{ matrix.module }}
+          path: "**/build/reports/tests/**"
+          if-no-files-found: ignore
