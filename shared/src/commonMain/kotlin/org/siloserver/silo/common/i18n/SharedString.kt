@@ -388,6 +388,8 @@ enum class SharedString(val key: String) {
     PlayerAdminEnded("player.notice.adminEnded"),
     PlayerServerMessageTitle("player.notice.serverMessageTitle"),
     PlayerServerMessage("player.notice.serverMessage"),
+    OverlayAvailabilityComplete("web.settings.overlays.badge.availability.value.complete"),
+    OverlayAvailabilityFraction("web.settings.overlays.badge.availability.value.fraction"),
 }
 
 /**

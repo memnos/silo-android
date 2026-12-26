@@ -3604,6 +3604,7 @@ private fun BrowseItem.toSectionItem(): SectionItem = SectionItem(
     showStatus = showStatus,
     lastAirDate = lastAirDate,
     overlaySummary = overlaySummary,
+    availability = availability,
     overview = overview,
     posterUrl = posterUrl,
     posterThumbhash = posterThumbhash,

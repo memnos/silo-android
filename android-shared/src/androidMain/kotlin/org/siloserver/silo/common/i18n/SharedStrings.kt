@@ -362,6 +362,8 @@ internal val SharedString.resId: Int
         SharedString.PlayerAdminEnded -> R.string.player_notice_adminEnded
         SharedString.PlayerServerMessageTitle -> R.string.player_notice_serverMessageTitle
         SharedString.PlayerServerMessage -> R.string.player_notice_serverMessage
+        SharedString.OverlayAvailabilityComplete -> R.string.web_settings_overlays_badge_availability_value_complete
+        SharedString.OverlayAvailabilityFraction -> R.string.web_settings_overlays_badge_availability_value_fraction
     }
 
 /** The generated plurals resource for this key. */
